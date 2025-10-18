@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  image-combiner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: image-combiner-app
+    ports:
+      - "7860:7860"
+    environment:
+      # Add your Gemini API key here or use .env file
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    volumes:
+      # Mount current directory for live code updates (optional, for development)
+      - ./app.py:/app/app.py
+      - ./image_combiner.py:/app/image_combiner.py
+      # Persist temporary files
+      - gradio-cache:/tmp/gradio
+    restart: unless-stopped
+    networks:
+      - image-combiner-network
+    # Resource limits (adjust based on your needs)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+
+volumes:
+  gradio-cache:
+    driver: local
+
+networks:
+  image-combiner-network:
+    driver: bridge
